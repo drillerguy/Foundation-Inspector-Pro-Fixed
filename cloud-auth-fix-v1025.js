@@ -4,6 +4,7 @@ const SUPABASE_URL='https://xkjmuvrzlsgftvgvazld.supabase.co';
 const SUPABASE_KEY='sb_publishable_MxI2bspqc0SmCBrqj8HVqg_IxgpKRvO';
 const RESET_URL='https://drillerguy.github.io/Foundation-Inspector-Pro-Fixed/password-reset.html';
 let busy=false,lastSent=0;
+function loadSupabaseBrowser(){if(window.supabase?.createClient)return Promise.resolve(window.supabase);if(window.__fvSupabasePromise)return window.__fvSupabasePromise;window.__fvSupabasePromise=new Promise((resolve,reject)=>{const urls=['https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.120.1','https://unpkg.com/@supabase/supabase-js@2.120.1'];let i=0;const next=()=>{if(i>=urls.length){window.__fvSupabasePromise=null;reject(Error('Cloud library could not load. Check internet connection and try again.'));return}const s=document.createElement('script');s.src=urls[i++];s.async=true;s.crossOrigin='anonymous';s.onload=()=>window.supabase?.createClient?resolve(window.supabase):next();s.onerror=()=>next();document.head.appendChild(s)};next()});return window.__fvSupabasePromise}
 function esc(s){return String(s??'').replace(/[&<>\"]/g,m=>({'&':'&amp;','<':'&lt;','>':'&gt;','\"':'&quot;'}[m]));}
 async function sendReset(){
  if(busy)return;
@@ -13,8 +14,8 @@ async function sendReset(){
  if(Date.now()-lastSent<60000)return;
  busy=true;const btn=document.getElementById('fvResetPassword');if(btn){btn.disabled=true;btn.textContent='Sending reset email…'}
  try{
-  const mod=await import('https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/+esm');
-  const client=mod.createClient(SUPABASE_URL,SUPABASE_KEY,{auth:{persistSession:false,autoRefreshToken:false,detectSessionInUrl:false}});
+  const lib=await loadSupabaseBrowser();
+  const client=lib.createClient(SUPABASE_URL,SUPABASE_KEY,{auth:{persistSession:false,autoRefreshToken:false,detectSessionInUrl:false}});
   const r=await client.auth.resetPasswordForEmail(email,{redirectTo:RESET_URL});
   if(r.error)throw r.error;
   lastSent=Date.now();
